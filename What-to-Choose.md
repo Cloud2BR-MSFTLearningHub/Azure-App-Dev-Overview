@@ -5,12 +5,17 @@ Costa Rica
 
 [![GitHub](https://img.shields.io/badge/--181717?logo=github&logoColor=ffffff)](https://github.com/) [Cloud2BR OSS - Learning Hub](https://github.com/Cloud2BR-MSFTLearningHub)
 
-Last updated: 2025-08-04
+Last updated: 2026-12-06
 
 ----------------------
 
 
 > Click here to read more about [Technology choices for Azure solutions](https://learn.microsoft.com/en-us/azure/architecture/guide/technology-choices/technology-choices-overview)
+
+> [!IMPORTANT]
+> The screenshots are historical illustrations, not current product
+> availability or prescriptive designs. Consult the linked Microsoft guidance
+> for current features, regions, support, and lifecycle before choosing.
 
 <img width="450" alt="image" src="https://github.com/user-attachments/assets/0713d101-94ef-40a9-9e55-0a780036ce7a" />
 
@@ -93,8 +98,7 @@ Choose an Azure compute option for microservices:
 From [Choose an Azure compute option for microservices](https://learn.microsoft.com/en-us/azure/architecture/microservices/design/compute-options)
 
 > - This diagram is a **decision-making guide for selecting the right Azure compute service** based on application requirements. It starts with the question of whether your workload needs **dedicated compute resources** or can run in a **serverless environment**.
-> - If **dedicated compute is required**, the next consideration is whether **GPU access** is needed. GPU requirements often indicate workloads like AI/ML or high-performance computing.
-> - From there, the diagram asks if **Kubernetes API access** is necessary. If yes, the best choice is **Azure Kubernetes Service (AKS)**, which provides full Kubernetes orchestration and control. If Kubernetes API access is not needed, then **Azure Container Apps** is recommended for running containerized microservices without managing Kubernetes directly.
+> - Consider GPU, dedicated capacity, region, operational control, and Kubernetes API requirements together. AKS and Azure Container Apps both offer GPU options subject to supported environments and availability; verify their current documentation.
 > - If **dedicated compute is not required**, the diagram moves toward **serverless options**. It checks if the workload is a **containerized microservice**. If yes, **Azure Container Apps** is suitable because it supports serverless containers with autoscaling. If not containerized, the next question is whether the workload is **code-based and non-containerized**. If yes, **Azure Functions** is the ideal choice for event-driven, serverless execution of small pieces of code.
 
 ## Choose a hybrid option

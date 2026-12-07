@@ -4,11 +4,11 @@ Costa Rica
 
 [![GitHub](https://img.shields.io/badge/--181717?logo=github&logoColor=ffffff)](https://github.com/) [Cloud2BR OSS - Learning Hub](https://github.com/Cloud2BR-MSFTLearningHub)
 
-Last updated: 2025-08-04
+Last updated: 2026-12-06
 
 ----------------------
 
-> A landing zone is a general `cloud framework that sets up the core structure for all workloads`. Each use case (like an app, data pipeline, or API) then builds on top of this framework, using the `same environments (Dev → Test → UAT → Prod) and CI/CD pipelines to move code safely into production.` It’s general by design, but `applied per use case.`
+> An [Azure landing zone](https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/landing-zone/) combines a platform foundation with one or more workload landing zones for governance, security, and scale. Environment and CI/CD design depend on the workload and organization; a fixed sequence or shared pipeline is not required.
 
 <details>
 <summary><b>List of References</b> (Click to expand)</summary>
@@ -52,7 +52,7 @@ Last updated: 2025-08-04
 | **Category**          | **Models & Details**                                                                                                                                                                                                                                                                                                                      |
 | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Deployment Models** | -  **Private:** Dedicated infrastructure for one organization; high security and control.<br>-  **Public:** Services delivered over the internet; shared resources; cost-effective and scalable.<br>-  **Hybrid:** Combines private and public clouds; enables workload flexibility and optimization.                                        |
-| **Service Models**    | -  **IaaS (Infrastructure as a Service):** Virtualized servers, storage, and networking; you manage OS and apps.<br>-  **PaaS (Platform as a Service):** Complete platform for app development and deployment; no infrastructure management.<br>-  **SaaS (Software as a Service):** Fully managed applications delivered over the internet. |
+| **Service Models**    | -  **IaaS (Infrastructure as a Service):** Virtualized servers, storage, and networking; you manage OS and apps.<br>-  **PaaS (Platform as a Service):** Managed app platform; customers still configure and secure their workloads and resources.<br>-  **SaaS (Software as a Service):** Managed applications; customers retain responsibilities such as identity and data governance. |
 
 > Deployment Models & Azure Services
 
@@ -175,7 +175,7 @@ Key foundational components in the traditional cloud service responsibility mode
     *   Azure Functions: Serverless compute for event-driven apps.
     *   Azure Container Apps: Microservices and containerized workloads.
     *   Azure Kubernetes Service (AKS): Container orchestration.
-    *   Azure Spring Apps: Managed Spring Boot for Java.
+    *   Azure Spring Apps: Existing-customer service retiring March 31, 2028; see [migration guidance](https://learn.microsoft.com/en-us/azure/spring-apps/basic-standard/retirement-announcement). Azure Container Apps and AKS are recommended alternatives to evaluate.
     *   **Databases:**
         *   Azure SQL Database
         *   Azure SQL Managed Instance
@@ -217,17 +217,22 @@ Key foundational components in the traditional cloud service responsibility mode
 
 > [!TIP]
 > -  **Event (Event Grid)** → Best for **lightweight notifications** and **reactive architectures**.
-> - **Message (Service Bus)** → Use when you need **guaranteed delivery**, **ordering**, or **transactional integrity**.
+> - **Message (Service Bus)** → Use for durable messaging, transactions, and ordered processing within configured sessions.
 > - **Stream (Event Hubs)** → Ideal for **high-throughput streaming** scenarios like **IoT telemetry** or **real-time analytics**.
 
 <img width="1536" height="1024" alt="image" src="https://github.com/user-attachments/assets/c9005aac-1014-41d2-85bc-ae7327b87bf2" />
 
 | **Aspect**          | **Event**                                                                                                              | **Message** | **Stream** |
 | ------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| **Definition**      | Lightweight notification that something happened; does **not** carry full business data.                               | Data packet intended for processing; often contains business-critical info with guaranteed delivery. | Continuous flow of data for real-time processing and analytics.                                                 |
-| **Characteristics** | - Fire-and-forget (basic retries only)<br>- Reactive architectures<br>- Small payload (metadata)                       | - Durable storage until processed<br>- Supports sessions, transactions, DLQs<br>- Larger payloads | - High-throughput ingestion<br>- Partitioned for scalability<br>- Designed for streaming scenarios              |
-| **Azure Service**   | **Event Grid**: Routes events from sources (Blob Storage, IoT Hub) to subscribers (Functions, Logic Apps).             | **Service Bus**: Enterprise messaging with FIFO, sessions, and reliability. | **Event Hubs**: Ingest millions of events per second for telemetry and analytics.                               |
-| **Use Cases**       | - Trigger workflows when a file is uploaded<br>- Notify downstream systems of state changes<br>- Fan-out notifications | - Order processing in e-commerce<br>- Payment workflows requiring guaranteed delivery<br>- Microservice communication with transactional integrity | - IoT telemetry ingestion<br>- Real-time analytics pipelines<br>- Streaming data to Azure Synapse or Databricks |
+| **Definition**      | Notification that something happened; payload depends on the event schema. | Data packet intended for processing, often containing business-critical information. | Continuous flow of data for real-time processing and analytics. |
+| **Characteristics** | At-least-once delivery attempts, retries and optional dead-lettering; ordering is not guaranteed. | Durable messaging with sessions, transactions and dead-letter queues; handle duplicates and failures. | High-throughput ingestion; partitioned for scalability. |
+| **Azure Service**   | **Event Grid** routes events from sources to subscribers. | **Service Bus** supports ordered processing within a session on Standard and Premium tiers. | **Event Hubs** ingests high-volume telemetry and event streams. |
+| **Use Cases**       | File uploads, state changes, and fan-out notifications. | Order processing and transactional microservice communication. | IoT telemetry and real-time analytics pipelines. |
+
+Design idempotent handlers, retry and dead-letter procedures: neither a message
+broker nor an event router guarantees successful business processing. See
+[Event Grid delivery](https://learn.microsoft.com/en-us/azure/event-grid/delivery-and-retry)
+and [Service Bus sessions](https://learn.microsoft.com/en-us/azure/service-bus-messaging/message-sessions).
 
 > E.g: This diagram illustrates a **data ingestion and processing workflow using Azure services**, starting from event capture to analytics.
 
@@ -277,7 +282,7 @@ From [Choose between Azure messaging services - Event Grid, Event Hubs, and Serv
 
 > Provides serverless compute for executing code in response to events.
 *   **Key Features:**
-    *   Pay-per-execution model.
+    *   Pricing and scaling depend on the [hosting plan](https://learn.microsoft.com/en-us/azure/azure-functions/functions-scale).
     *   Supports multiple languages (C#, Python, JavaScript).
     *   Integrates with Event Grid, Service Bus, and Event Hubs.
 *   **Use Case:** Real-time data processing, image resizing, or IoT telemetry handling.

@@ -1,6 +1,6 @@
 # Azure App Dev Services Overview
 
-Last updated: 2026-07-27
+Last updated: 2026-12-06
 
 <details markdown>
 <summary>List of references</summary>
@@ -12,11 +12,10 @@ Last updated: 2026-07-27
 
 </details>
 
-> A landing zone is a general cloud framework that sets up the core structure for
-> all workloads. Each use case (like an app, data pipeline, or API) then builds on
-> top of this framework, using the same environments (Dev, Test, UAT, Prod) and
-> CI/CD pipelines to move code safely into production. It is general by design, but
-> applied per use case.
+> An [Azure landing zone](https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/landing-zone/)
+> combines a shared platform foundation with one or more workload landing zones
+> for governance, security, and scale. Environment and CI/CD design depend on
+> the workload and organization.
 
 ## Types of cloud computing
 
@@ -25,7 +24,7 @@ Last updated: 2026-07-27
 | Category | Models and details |
 | --- | --- |
 | Deployment models | **Private:** Dedicated infrastructure for one organization; high security and control. **Public:** Services delivered over the internet; shared resources; cost-effective and scalable. **Hybrid:** Combines private and public clouds; enables workload flexibility and optimization. |
-| Service models | **IaaS (Infrastructure as a Service):** Virtualized servers, storage, and networking; you manage the operating system and apps. **PaaS (Platform as a Service):** Complete platform for app development and deployment; no infrastructure management. **SaaS (Software as a Service):** Fully managed applications delivered over the internet. |
+| Service models | **IaaS:** Virtualized resources; you manage the operating system and apps. **PaaS:** Managed app platform; customers still configure and secure their workloads and resources. **SaaS:** Managed applications; customers retain responsibilities such as identity and data governance. |
 
 !!! tip "Deployment models"
     - **Private cloud:** dedicated environment for one organization, hosted
@@ -107,7 +106,8 @@ move from On-premises to IaaS to PaaS to SaaS.
 <summary>PaaS (Platform as a Service)</summary>
 
 - **What:** managed platform for app development and deployment.
-- **Azure services:** Azure App Service (web apps and APIs); Azure Functions (serverless compute); Azure Container Apps (microservices and containers); Azure Kubernetes Service (orchestration); Azure Spring Apps (managed Spring Boot for Java); Azure SQL Database and Azure SQL Managed Instance.
+- **Azure services:** Azure App Service (web apps and APIs); Azure Functions (serverless compute); Azure Container Apps (microservices and containers); Azure Kubernetes Service (orchestration); Azure SQL Database and Azure SQL Managed Instance.
+- **Azure Spring Apps:** Existing-customer service retiring March 31, 2028. Evaluate Azure Container Apps or AKS and see [migration guidance](https://learn.microsoft.com/en-us/azure/spring-apps/basic-standard/retirement-announcement).
 - **Integration services:** Logic Apps (workflow automation); API Management (secure and publish APIs); Event Grid (event-driven architecture); SignalR Service (real-time communication).
 - **Use cases:** modern app development, microservices, rapid prototyping, event-driven apps, enterprise integration.
 
@@ -135,15 +135,19 @@ move from On-premises to IaaS to PaaS to SaaS.
 
 !!! tip
     - **Event (Event Grid):** best for lightweight notifications and reactive architectures.
-    - **Message (Service Bus):** use when you need guaranteed delivery, ordering, or transactional integrity.
+    - **Message (Service Bus):** use for durable messages, transactions, and ordered processing within configured sessions.
     - **Stream (Event Hubs):** ideal for high-throughput streaming such as IoT telemetry or real-time analytics.
 
 | Aspect | Event | Message | Stream |
 | --- | --- | --- | --- |
-| Definition | Lightweight notification that something happened; does not carry full business data. | Data packet intended for processing; often contains business-critical info with guaranteed delivery. | Continuous flow of data for real-time processing and analytics. |
-| Characteristics | Fire-and-forget with basic retries; reactive; small metadata payload. | Durable until processed; supports sessions, transactions, and dead-letter queues; larger payloads. | High-throughput ingestion; partitioned for scalability; built for streaming. |
-| Azure service | **Event Grid** routes events from sources (Blob Storage, IoT Hub) to subscribers (Functions, Logic Apps). | **Service Bus** provides enterprise messaging with first-in-first-out ordering, sessions, and reliability. | **Event Hubs** ingests millions of events per second for telemetry and analytics. |
-| Use cases | Trigger workflows on upload; notify downstream systems; fan-out notifications. | Order processing; payment workflows requiring guaranteed delivery; transactional microservice communication. | IoT telemetry ingestion; real-time analytics; streaming to Synapse or Databricks. |
+| Definition | Notification that something happened; payload depends on the event schema. | Data packet intended for processing, often containing business-critical information. | Continuous flow of data for real-time processing and analytics. |
+| Characteristics | At-least-once delivery attempts, retries and optional dead-lettering; ordering is not guaranteed. | Durable messages, sessions, transactions, and dead-letter queues; handle duplicates and failures. | High-throughput ingestion; partitioned for scalability. |
+| Azure service | **Event Grid** routes events from sources to subscribers. | **Service Bus** supports ordered processing within a session on Standard and Premium tiers. | **Event Hubs** ingests high-volume telemetry and event streams. |
+| Use cases | File uploads, state changes, and fan-out notifications. | Order processing and transactional microservice communication. | IoT telemetry and real-time analytics. |
+
+Design idempotent handlers and retry and dead-letter procedures: neither service
+guarantees successful business processing. See [Event Grid delivery](https://learn.microsoft.com/en-us/azure/event-grid/delivery-and-retry)
+and [Service Bus sessions](https://learn.microsoft.com/en-us/azure/service-bus-messaging/message-sessions).
 
 Reference: [Choose between Azure messaging services - Event Grid, Event Hubs, and Service Bus](https://learn.microsoft.com/en-us/azure/service-bus-messaging/compare-messaging-services).
 
@@ -179,7 +183,7 @@ Automates workflows and integrates apps, data, and services across organizations
 
 Provides serverless compute for executing code in response to events.
 
-- **Key features:** pay-per-execution; multiple languages (C#, Python, JavaScript); integrates with Event Grid, Service Bus, and Event Hubs.
+- **Key features:** pricing and scaling vary by [hosting plan](https://learn.microsoft.com/en-us/azure/azure-functions/functions-scale); multiple languages; integrates with Event Grid, Service Bus, and Event Hubs.
 - **Use case:** real-time data processing, image resizing, or IoT telemetry handling.
 
 </details>
